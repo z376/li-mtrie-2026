@@ -11,7 +11,7 @@ description: |
 
 metadata:
 
-  version: "1.10.1"
+  version: "1.10.2"
 
   category: competition-workflow
 
@@ -19,7 +19,7 @@ metadata:
 
   spec_compliance: "全国大学生数学建模竞赛论文格式规范（2026年修订稿，2026-09-01起试行）+ 全国大学生数学建模竞赛人工智能工具使用规定（2026年试行）"
 
-  last_update: 2026-11-05
+  last_update: 2026-12-03
 
   changelog: CHANGELOG.md
 

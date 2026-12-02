@@ -864,7 +864,7 @@ def check_v1575_polish():
     """checkable 20: v1.5.7.5 writing-for-agents 修剪验证 (4 项)
     1. SKILL.md description ≤ 6 行 (v1.5.7.5 合并 3 触发 → 1)
     2. references/红线与失败模式.md 存在 (v1.5.7.5 推红线)
-    3. CHANGELOG.md 存在 (v1.5.7.5 推 history)
+    3. CHANGELOG.md 存在 (v1.5.7.5 推 history; v1.10.2: 分发包设计性排除时跳过此项)
     4. SKILL.md 含 4 个 🟢 Step X 完成判据 (v1.5.7.5 加完成判据)
     """
     skill_md = SKILL_ROOT / "SKILL.md"
@@ -893,17 +893,20 @@ def check_v1575_polish():
         return ("red", "references/红线与失败模式.md 缺失 (v1.5.7.5 推出)",
                 "把 SKILL.md §Failure handling + §跨平台代码红线 + §跑题期间红线 3 段推到 references/红线与失败模式.md")
     # 3. CHANGELOG.md 存在
+    # v1.10.2 修 (交付验收抓到): pack.py **设计性排除** CHANGELOG.md (学生用不到开发历史),
+    # 但这里当成硬依赖 -> 用户把分发包装进 skill 目录后跑赛前自检, 本 check 必 red -> exit(1).
+    # 缺失 = 设计性排除 -> 跳过该项, 其余 3 项照验.
     changelog = SKILL_ROOT / "CHANGELOG.md"
-    if not changelog.exists():
-        return ("red", "CHANGELOG.md 缺失 (v1.5.7.5 推出)",
-                "把 SKILL.md frontmatter history 9 entries 推到 CHANGELOG.md, frontmatter 留 1 行 changelog: CHANGELOG.md")
+    has_changelog = changelog.exists()
     # 4. SKILL.md 含 4 个 🟢 Step X 完成判据 (Step 0/1/3/4)
     expected = ["🟢 Step 0 完成判据", "🟢 Step 1 完成判据", "🟢 Step 3 完成判据", "🟢 Step 4 完成判据"]
     missing = [e for e in expected if e not in content]
     if missing:
         return ("red", f"SKILL.md 缺 {len(missing)} 个完成判据 (v1.5.7.5 应 4 个): {missing}",
                 "在 §Step 0/1/3/4 末尾各加 1 行 '🟢 Step X 完成判据: ...'")
-    return ("green", f"description {len(desc_lines)} 行 + 红线 1 文件 + CHANGELOG 1 文件 + 4 完成判据全在", None)
+    cl_part = ("CHANGELOG 1 文件" if has_changelog else "CHANGELOG 跳过(分发包设计性排除)")
+    return ("green",
+            f"description {len(desc_lines)} 行 + 红线 1 文件 + {cl_part} + 4 完成判据全在", None)
 
 
 def check_v1576_data_isolation():
